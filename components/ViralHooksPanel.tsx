@@ -60,68 +60,73 @@ const HookCard: React.FC<{ hook: ViralHook; index: number }> = ({ hook, index })
       onMouseLeave={() => setIsHovered(false)}
     >
       {/* Hook template */}
-      <p className="text-[#F1F5F9] text-[14px] font-bold leading-snug mb-2">{hook.hookTemplate}</p>
+      <p className="text-[#F1F5F9] text-[14px] font-bold leading-snug mb-1.5">{hook.hookTemplate}</p>
 
       {/* Original quote */}
-      <p className="text-[#64748B] text-[12px] italic leading-relaxed mb-4">"{hook.originalHookText}"</p>
+      <p className="text-[#64748B] text-[12px] italic leading-relaxed mb-3">"{hook.originalHookText}"</p>
 
-      {/* Video thumbnail — full 9:16 Reel preview */}
-      <div
-        className="relative rounded-lg overflow-hidden mb-3"
-        style={{
-          aspectRatio: '9/16',
-          background: 'linear-gradient(135deg, rgba(17,24,39,0.9) 0%, rgba(30,41,59,0.8) 100%)',
-          border: '1px solid rgba(255,255,255,0.06)',
-        }}
-      >
-        {/* Format badge */}
-        <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[9px] font-bold text-[#94A3B8] uppercase tracking-wider"
-             style={{ background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.1)' }}>
-          {hook.format === 'vertical' ? '9:16' : '16:9'}
-        </div>
+      {/* Compact thumbnail row — small 9:16 preview + stats side by side */}
+      <div className="flex gap-3 items-stretch">
+        {/* Small reel thumbnail */}
+        <div
+          className="relative rounded-lg overflow-hidden shrink-0"
+          style={{
+            width: 64,
+            height: 114,
+            background: 'linear-gradient(135deg, rgba(17,24,39,0.9) 0%, rgba(30,41,59,0.8) 100%)',
+            border: '1px solid rgba(255,255,255,0.06)',
+          }}
+        >
+          {/* Format badge */}
+          <div className="absolute top-1 right-1 px-1 py-px rounded text-[7px] font-bold text-[#94A3B8] uppercase tracking-wider"
+               style={{ background: 'rgba(0,0,0,0.6)', border: '1px solid rgba(255,255,255,0.1)' }}>
+            {hook.format === 'vertical' ? '9:16' : '16:9'}
+          </div>
 
-        {/* Play button */}
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div
-            className="w-14 h-14 rounded-full flex items-center justify-center transition-all duration-300"
-            style={{
-              background: isHovered ? 'rgba(59,130,246,0.9)' : 'rgba(255,255,255,0.12)',
-              boxShadow: isHovered ? '0 0 30px rgba(59,130,246,0.5), 0 0 60px rgba(59,130,246,0.2)' : '0 0 12px rgba(0,0,0,0.3)',
-              transform: isHovered ? 'scale(1.1)' : 'scale(1)',
-              backdropFilter: 'blur(8px)',
-            }}
-          >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="white">
-              <polygon points="6,3 20,12 6,21" />
-            </svg>
+          {/* Play button */}
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div
+              className="w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300"
+              style={{
+                background: isHovered ? 'rgba(59,130,246,0.9)' : 'rgba(255,255,255,0.12)',
+                boxShadow: isHovered ? '0 0 16px rgba(59,130,246,0.5)' : '0 0 8px rgba(0,0,0,0.3)',
+                transform: isHovered ? 'scale(1.1)' : 'scale(1)',
+                backdropFilter: 'blur(6px)',
+              }}
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="white">
+                <polygon points="6,3 20,12 6,21" />
+              </svg>
+            </div>
+          </div>
+
+          {/* Reel number */}
+          <div className="absolute bottom-1 left-1 text-[8px] text-[#64748B] font-semibold">
+            #{index + 1}
           </div>
         </div>
 
-        {/* Reel number */}
-        <div className="absolute bottom-2 left-2 text-[10px] text-[#64748B] font-semibold">
-          Reel #{index + 1}
-        </div>
-      </div>
-
-      {/* Stats row */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-1.5">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-              <circle cx="12" cy="12" r="3" />
-            </svg>
-            <span className="text-[#F1F5F9] text-[12px] font-bold tabular-nums">{formatViews(hook.estimatedViews)}</span>
+        {/* Stats column */}
+        <div className="flex flex-col justify-between flex-1 py-0.5">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-1.5">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <span className="text-[#F1F5F9] text-[13px] font-bold tabular-nums">{formatViews(hook.estimatedViews)}</span>
+              <span className="text-[#475569] text-[10px]">views</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10B981" strokeWidth="2" strokeLinecap="round">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+              </svg>
+              <span className="text-[#10B981] text-[13px] font-bold tabular-nums">{formatViews(hook.potentialViews)}</span>
+              <span className="text-[#475569] text-[10px]">potential</span>
+            </div>
           </div>
-          <div className="flex items-center gap-1.5">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10B981" strokeWidth="2" strokeLinecap="round">
-              <circle cx="12" cy="12" r="10" />
-              <polyline points="12 6 12 12 16 14" />
-            </svg>
-            <span className="text-[#10B981] text-[12px] font-bold tabular-nums">{formatViews(hook.potentialViews)}</span>
-          </div>
+          <span className="text-[#475569] text-[10px] font-medium">{hook.creatorHandle}</span>
         </div>
-        <span className="text-[#475569] text-[10px] font-medium">{hook.creatorHandle}</span>
       </div>
     </div>
   );
@@ -150,7 +155,7 @@ const ViralHooksPanel: React.FC = () => {
         </div>
       </div>
 
-      {/* 3-card grid — always 3 columns on desktop */}
+      {/* 3-card grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {demoHooks.map((hook, i) => (
           <HookCard key={i} hook={hook} index={i} />
