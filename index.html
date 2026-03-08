@@ -1,0 +1,397 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Setor AI — Funnel Analytics</title>
+    <meta name="description" content="Setor AI Funnel Analytics Dashboard" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+
+      :root {
+        /* Expert-level color palette — deep, cohesive, premium */
+        --bg-void: #020609;
+        --bg-deep: #060B14;
+        --bg-surface: #0B1120;
+        --bg-elevated: #111827;
+        --bg-card: rgba(11, 17, 32, 0.65);
+        --bg-card-elevated: rgba(11, 17, 32, 0.82);
+
+        /* Accent blues — rich, not flat */
+        --blue-50: #EFF6FF;
+        --blue-100: #DBEAFE;
+        --blue-400: #60A5FA;
+        --blue-500: #3B82F6;
+        --blue-600: #2563EB;
+        --blue-700: #1D4ED8;
+
+        /* Accent greens — warm emerald, not neon */
+        --green-400: #34D399;
+        --green-500: #10B981;
+        --green-600: #059669;
+        --green-700: #047857;
+
+        /* Accent amber — rich gold, not yellow */
+        --amber-400: #FBBF24;
+        --amber-500: #F59E0B;
+        --amber-600: #D97706;
+
+        /* Text hierarchy — precise contrast */
+        --text-primary: #F1F5F9;
+        --text-secondary: #CBD5E1;
+        --text-muted: #64748B;
+        --text-dim: #475569;
+
+        /* Borders */
+        --border-subtle: rgba(148, 163, 184, 0.06);
+        --border-default: rgba(148, 163, 184, 0.10);
+        --border-hover: rgba(148, 163, 184, 0.16);
+
+        /* Spring easings */
+        --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+        --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+        --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', system-ui, sans-serif;
+        background-color: var(--bg-void);
+        color: var(--text-primary);
+        margin: 0;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        overflow-x: hidden;
+      }
+
+      html { scroll-behavior: smooth; }
+
+      ::selection {
+        background: rgba(59, 130, 246, 0.3);
+        color: var(--text-primary);
+      }
+
+      ::-webkit-scrollbar { width: 4px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.08); border-radius: 999px; }
+      ::-webkit-scrollbar-thumb:hover { background: rgba(148,163,184,0.15); }
+
+      .tabular-nums {
+        font-feature-settings: 'tnum' 1, 'kern' 1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ====== PREMIUM AURORA — organic, slow, asymmetric ====== */
+      @keyframes aurora-1 {
+        0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.035; }
+        18% { transform: translate(2.5%, -1.5%) scale(1.02); opacity: 0.05; }
+        42% { transform: translate(-1.8%, 2.8%) scale(0.97); opacity: 0.03; }
+        65% { transform: translate(1.2%, -0.8%) scale(1.01); opacity: 0.045; }
+        83% { transform: translate(-0.5%, 1.5%) scale(0.99); opacity: 0.038; }
+      }
+      @keyframes aurora-2 {
+        0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 0.025; }
+        28% { transform: translate(-3%, 2%) scale(1.04) rotate(0.8deg); opacity: 0.04; }
+        56% { transform: translate(2%, -2.5%) scale(0.97) rotate(-0.5deg); opacity: 0.02; }
+        79% { transform: translate(-1%, 1%) scale(1.01) rotate(0.3deg); opacity: 0.035; }
+      }
+      @keyframes aurora-3 {
+        0%, 100% { transform: translate(0, 0); opacity: 0.018; }
+        35% { transform: translate(1.5%, 1%); opacity: 0.03; }
+        70% { transform: translate(-1%, -0.5%); opacity: 0.022; }
+      }
+
+      /* Ambient light bar — barely visible horizontal sweep */
+      @keyframes light-bar {
+        0% { transform: translateY(-60%); }
+        100% { transform: translateY(160%); }
+      }
+
+      /* ====== FUNNEL ENERGY — gradient wipe with blur edges ====== */
+      @keyframes funnel-energy {
+        0% { transform: translateY(-150%); opacity: 0; filter: blur(6px); }
+        12% { opacity: 0.5; filter: blur(2px); }
+        88% { opacity: 0.5; filter: blur(2px); }
+        100% { transform: translateY(250%); opacity: 0; filter: blur(6px); }
+      }
+
+      /* ====== PREMIUM GLOSS — barely visible, slow, asymmetric ====== */
+      @keyframes gloss-premium {
+        0%, 78% { transform: translateX(-130%) skewX(-18deg); opacity: 0; }
+        82% { opacity: 0.6; }
+        92% { opacity: 0.6; }
+        100% { transform: translateX(230%) skewX(-18deg); opacity: 0; }
+      }
+
+      /* ====== BORDER BREATHING — ultra subtle ====== */
+      @keyframes border-breathe {
+        0%, 100% { border-color: rgba(148, 163, 184, 0.06); }
+        50% { border-color: rgba(148, 163, 184, 0.10); }
+      }
+
+      /* ====== SOFT GLOW — organic, not binary ====== */
+      @keyframes glow-soft {
+        0%, 100% { opacity: 0.5; transform: scale(0.98); }
+        50% { opacity: 0.85; transform: scale(1.02); }
+      }
+
+      /* ====== SLIDE IN SPRING — bounce physics ====== */
+      @keyframes slide-in-spring {
+        0% { transform: translateX(100%); opacity: 0; }
+        55% { transform: translateX(-1.5%); opacity: 1; }
+        75% { transform: translateX(0.5%); }
+        100% { transform: translateX(0); }
+      }
+
+      /* ====== FADE IN UP — refined ====== */
+      @keyframes fade-in-up {
+        0% { opacity: 0; transform: translateY(12px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+      .anim-fade-up {
+        animation: fade-in-up 0.6s var(--ease-smooth) both;
+      }
+
+      /* ====== TOOLTIP POP — spring ====== */
+      @keyframes tooltip-pop {
+        0% { opacity: 0; transform: translateY(6px) scale(0.96); }
+        60% { transform: translateY(-1px) scale(1.01); }
+        100% { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      /* ====== NOTE PULSE ====== */
+      @keyframes note-pulse {
+        0%, 100% { opacity: 0.5; }
+        50% { opacity: 1; }
+      }
+
+      /* ====== PULSE RING — refined, 2-stage ====== */
+      @keyframes pulse-ring {
+        0% { transform: scale(1); opacity: 0.4; }
+        70% { transform: scale(1.6); opacity: 0.1; }
+        100% { transform: scale(1.8); opacity: 0; }
+      }
+      @keyframes pulse-ring-delayed {
+        0%, 30% { transform: scale(1); opacity: 0; }
+        35% { opacity: 0.3; }
+        80% { transform: scale(1.5); opacity: 0.05; }
+        100% { transform: scale(1.7); opacity: 0; }
+      }
+
+      /* ====== SHIMMER ====== */
+      @keyframes shimmer {
+        0% { background-position: -200% center; }
+        100% { background-position: 200% center; }
+      }
+
+      /* ====== FLOAT — subtle levitation ====== */
+      @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-3px); }
+      }
+
+      /* ====== REVEAL — value reveal with blur ====== */
+      @keyframes reveal-value {
+        0% { filter: blur(8px); opacity: 0; transform: scale(0.95); }
+        60% { filter: blur(0); opacity: 1; }
+        80% { transform: scale(1.01); }
+        100% { transform: scale(1); filter: blur(0); opacity: 1; }
+      }
+
+      /* ====== GLASS V2 — premium multi-layer depth ====== */
+      .glass-v2 {
+        background: var(--bg-card);
+        backdrop-filter: blur(24px) saturate(1.25);
+        -webkit-backdrop-filter: blur(24px) saturate(1.25);
+        border: 1px solid var(--border-subtle);
+        box-shadow:
+          0 1px 2px rgba(0,0,0,0.25),
+          0 4px 12px rgba(0,0,0,0.18),
+          0 16px 48px rgba(0,0,0,0.12),
+          inset 0 1px 0 rgba(255,255,255,0.04),
+          inset 0 -1px 2px rgba(0,0,0,0.08);
+        animation: border-breathe 8s ease-in-out infinite;
+      }
+      .glass-elevated-v2 {
+        background: var(--bg-card-elevated);
+        backdrop-filter: blur(32px) saturate(1.4);
+        -webkit-backdrop-filter: blur(32px) saturate(1.4);
+        border: 1px solid rgba(148, 163, 184, 0.08);
+        box-shadow:
+          0 1px 2px rgba(0,0,0,0.35),
+          0 4px 8px rgba(0,0,0,0.22),
+          0 20px 60px rgba(0,0,0,0.18),
+          inset 0 1px 0 rgba(255,255,255,0.06),
+          inset 0 -1px 3px rgba(0,0,0,0.12);
+        animation: border-breathe 6s ease-in-out infinite;
+      }
+
+      /* Legacy glass — compatibility (duplicated, @extend not valid in plain CSS) */
+      .glass {
+        background: var(--bg-card);
+        backdrop-filter: blur(24px) saturate(1.25);
+        -webkit-backdrop-filter: blur(24px) saturate(1.25);
+        border: 1px solid var(--border-subtle);
+        box-shadow:
+          0 1px 2px rgba(0,0,0,0.25),
+          0 4px 12px rgba(0,0,0,0.18),
+          0 16px 48px rgba(0,0,0,0.12),
+          inset 0 1px 0 rgba(255,255,255,0.04),
+          inset 0 -1px 2px rgba(0,0,0,0.08);
+        animation: border-breathe 8s ease-in-out infinite;
+      }
+      .glass-elevated {
+        background: var(--bg-card-elevated);
+        backdrop-filter: blur(32px) saturate(1.4);
+        -webkit-backdrop-filter: blur(32px) saturate(1.4);
+        border: 1px solid rgba(148, 163, 184, 0.08);
+        box-shadow:
+          0 1px 2px rgba(0,0,0,0.35),
+          0 4px 8px rgba(0,0,0,0.22),
+          0 20px 60px rgba(0,0,0,0.18),
+          inset 0 1px 0 rgba(255,255,255,0.06),
+          inset 0 -1px 3px rgba(0,0,0,0.12);
+        animation: border-breathe 6s ease-in-out infinite;
+      }
+
+      /* ====== SLIDE IN RIGHT — for panels ====== */
+      @keyframes slide-in-right {
+        0% { transform: translateX(100%); opacity: 0; }
+        55% { transform: translateX(-1.5%); opacity: 1; }
+        75% { transform: translateX(0.5%); }
+        100% { transform: translateX(0); }
+      }
+
+      /* ====== STAR TWINKLE ====== */
+      @keyframes star-twinkle {
+        0%, 100% { opacity: 0.3; }
+        50% { opacity: 0.9; }
+      }
+
+      /* ====== PLANE DRIFT ====== */
+      @keyframes plane-drift {
+        0% { transform: translate(-5vw, 10vh) rotate(-15deg); opacity: 0; }
+        5% { opacity: 0.04; }
+        95% { opacity: 0.04; }
+        100% { transform: translate(105vw, -20vh) rotate(-15deg); opacity: 0; }
+      }
+
+      /* ====== FUNNEL FLOW (legacy compat) ====== */
+      @keyframes funnel-flow {
+        0% { transform: translateY(-100%); }
+        100% { transform: translateY(200%); }
+      }
+
+      /* ====== EDGE LIGHT — simulates top-down lighting ====== */
+      .edge-light {
+        position: relative;
+      }
+      .edge-light::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 1px;
+        background: linear-gradient(90deg,
+          transparent 5%,
+          rgba(255,255,255,0.10) 20%,
+          rgba(255,255,255,0.18) 50%,
+          rgba(255,255,255,0.10) 80%,
+          transparent 95%
+        );
+        border-radius: inherit;
+        z-index: 3;
+        pointer-events: none;
+      }
+
+      /* ====== NOISE TEXTURE — refined ====== */
+      .noise::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        opacity: 0.025;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        background-repeat: repeat;
+        background-size: 256px 256px;
+        pointer-events: none;
+        border-radius: inherit;
+        mix-blend-mode: overlay;
+      }
+
+      /* ====== GRADIENT TEXT utility ====== */
+      .text-gradient-blue {
+        background: linear-gradient(135deg, #60A5FA 0%, #3B82F6 45%, #1D4ED8 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .text-gradient-green {
+        background: linear-gradient(135deg, #34D399 0%, #10B981 50%, #059669 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .text-gradient-gold {
+        background: linear-gradient(135deg, #D4AF37 0%, #F5E6A3 40%, #C5982E 70%, #D4AF37 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .text-gradient-amber {
+        background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 50%, #D97706 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      /* ====== 3D HOVER TRANSFORM ====== */
+      .hover-3d {
+        transition: all 0.45s var(--ease-spring);
+        will-change: transform, box-shadow;
+      }
+      .hover-3d:hover {
+        transform: perspective(1200px) rotateX(0.4deg) translateY(-2px);
+      }
+
+      /* ====== ACCENT BAR — gradient with glow ====== */
+      .accent-bar {
+        position: absolute;
+        top: 0; left: 0;
+        width: 3px;
+        height: 100%;
+        border-radius: 0 4px 4px 0;
+      }
+
+      /* ====== LOADING DOTS ====== */
+      @keyframes loading-dot {
+        0%, 80%, 100% { transform: scale(0.4); opacity: 0.3; }
+        40% { transform: scale(1); opacity: 1; }
+      }
+
+      /* ====== LIQUID GLASS SVG FILTER ====== */
+      .liquid-glass-filter {
+        filter: url(#liquid-glass);
+      }
+    </style>
+    <script type="module" crossorigin src="/funnel-view/assets/index-acPQRvp3.js"></script>
+  </head>
+  <body>
+    <!-- Liquid Glass SVG Filter Definition -->
+    <svg style="position:absolute;width:0;height:0;">
+      <defs>
+        <filter id="liquid-glass" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="0.5" result="blur" />
+          <feSpecularLighting in="blur" surfaceScale="3" specularConstant="0.6" specularExponent="20" result="specular">
+            <fePointLight x="200" y="-100" z="300" />
+          </feSpecularLighting>
+          <feComposite in="specular" in2="SourceGraphic" operator="arithmetic" k1="0" k2="1" k3="0.15" k4="0" />
+        </filter>
+      </defs>
+    </svg>
+    <div id="root"></div>
+  </body>
+</html>
