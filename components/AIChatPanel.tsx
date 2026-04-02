@@ -78,10 +78,7 @@ const InlineChart: React.FC<{ chart: ChartData }> = ({ chart }) => {
 
   return (
     <div
-      className="glass-v2 edge-light rounded-lg p-3 mt-3 relative overflow-hidden noise"
-      style={{
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.06), 0 1px 2px rgba(0,0,0,0.2), 0 4px 12px rgba(0,0,0,0.15)',
-      }}
+      className="card-glow card-grid rounded-lg p-3 mt-3"
     >
       <p className="text-[#94A3B8] text-[10px] font-bold uppercase tracking-widest mb-2">{chart.title}</p>
       <div style={{ height: 160 }}>
@@ -226,12 +223,15 @@ const AIChatPanel: React.FC<AIChatPanelProps> = ({ isOpen, onClose }) => {
       {/* Backdrop */}
       <div
         className="fixed inset-0 z-40"
+        role="presentation"
         style={{ background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(6px)' }}
         onClick={onClose}
       />
 
       {/* Panel */}
       <div
+        role="dialog"
+        aria-label="AI Chat Panel"
         className="fixed top-0 right-0 h-full w-full sm:w-[440px] z-50 flex flex-col"
         style={{
           background: 'rgba(17, 24, 39, 0.94)',
@@ -268,6 +268,7 @@ const AIChatPanel: React.FC<AIChatPanelProps> = ({ isOpen, onClose }) => {
             </div>
             <button
               onClick={onClose}
+              aria-label="Close chat panel"
               className="w-8 h-8 rounded-full flex items-center justify-center text-[#9CA3AF] hover:text-white hover:bg-white/5 transition-colors"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -346,10 +347,7 @@ const AIChatPanel: React.FC<AIChatPanelProps> = ({ isOpen, onClose }) => {
         {/* Input */}
         <div className="p-4 border-t border-white/5">
           <div
-            className="glass-v2 flex items-center gap-2 px-4 py-3 rounded-xl"
-            style={{
-              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.04), 0 1px 2px rgba(0,0,0,0.2)',
-            }}
+            className="card-glow flex items-center gap-2 px-4 py-3 rounded-xl"
           >
             <input
               type="text"

@@ -1,200 +1,212 @@
-
 import React, { useState } from 'react';
-import Pill from './Pill';
-import Callout from './Callout';
-
-interface StageData {
-  label: string;
-  value: string;
-  width: number;
-  color: string;
-  description: string;
-  pillsLeft?: React.ReactNode;
-  pillsRight?: React.ReactNode;
-}
+import { motion } from 'framer-motion';
 
 interface FunnelPanelProps {
   onOpenChat: () => void;
+  onStageHover?: (stage: number | null) => void;
 }
 
-const stageConfigs: Omit<StageData, 'pillsLeft' | 'pillsRight'>[] = [
-  { label: 'Reach', value: '1,000,000', width: 100, color: '#007AFF', description: 'How many people saw your content' },
-  { label: 'Profile Visits', value: '110,000', width: 82, color: '#0066DD', description: 'People who checked out your profile' },
-  { label: 'Followers', value: '17,508', width: 65, color: '#0055BB', description: 'People who liked you enough to follow' },
-  { label: 'Qualified Followers', value: '8,074', width: 52, color: '#1565C0', description: 'Followers who match your ideal customer' },
-  { label: 'Conversations', value: '2,105', width: 40, color: '#0D7C5F', description: 'People who started chatting with you' },
-  { label: 'Conversions', value: '258', width: 30, color: '#10B981', description: 'People who took the next step' },
-  { label: 'Show-up Calls', value: '116', width: 22, color: '#059669', description: 'People who actually showed up for a call' },
-  { label: 'Closes', value: '41', width: 14, color: '#F59E0B', description: 'People who said yes and paid' },
+// ORYGINALNE DANE - NIGDY NIE ZMIENIAC
+const stages = [
+  { label: 'Reach', value: '1,000,000', width: 100, color: '#4A8AE8', rate: null, rateMeta: null },
+  { label: 'Profile Visits', value: '110,000', width: 78, color: '#3D7CD6', rate: '11%', rateMeta: 'Profile Conv.' },
+  { label: 'Followers', value: '17,508', width: 58, color: '#2E6BC4', rate: '15.9%', rateMeta: 'Content Conv.' },
+  { label: 'Qualified Followers', value: '8,074', width: 44, color: '#1E8E9C', rate: '46.1%', rateMeta: 'Qual. Rate' },
+  { label: 'Conversations', value: '2,105', width: 34, color: '#12A07A', rate: '26.1%', rateMeta: 'Engage Rate' },
+  { label: 'Conversions', value: '258', width: 25, color: '#14C48E', rate: '12.3%', rateMeta: 'Conv. Rate' },
+  { label: 'Show-up Calls', value: '116', width: 18, color: '#0EA372', rate: '45%', rateMeta: 'Show-up Rate' },
+  { label: 'Closes', value: '41', width: 12, color: '#E8A830', rate: '35.3%', rateMeta: 'Close Rate' },
 ];
 
-const FunnelPanel: React.FC<FunnelPanelProps> = ({ onOpenChat }) => {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+// Progressive: vanity(top) -> money(bottom)
+const valueSizes = [13, 13, 14, 14, 15, 17, 19, 24];
+const shelfH = 34; // horizontal shelf height - compact
+const taperH = 8; // taper/transition height
+const segH = shelfH + taperH;
 
-  const stages: StageData[] = stageConfigs.map((cfg) => {
-    const stage: StageData = { ...cfg };
-    switch (cfg.label) {
-      case 'Profile Visits':
-        stage.pillsLeft = <Pill label="Profile Conv. Rate" value="11%" />;
-        break;
-      case 'Followers':
-        stage.pillsRight = (
-          <div className="flex flex-col gap-2 items-end">
-            <Pill label="Content Conv. Rate" value="15.9%" />
-            <Callout label="Cost per Follow" value="6.88 zł" type="metric" />
-          </div>
-        );
-        break;
-      case 'Qualified Followers':
-        stage.pillsLeft = <Pill label="Qualification Rate" value="46.1%" />;
-        break;
-      case 'Conversations':
-        stage.pillsRight = <Pill label="Engagement Rate" value="26.1%" />;
-        break;
-      case 'Conversions':
-        stage.pillsLeft = <Pill label="Conversion Rate" value="12.3%" />;
-        break;
-      case 'Show-up Calls':
-        stage.pillsRight = (
-          <div className="flex flex-col gap-2 items-end">
-            <Pill label="Show-up Rate" value="45%" />
-            <Callout label="Cost per Call" value="1,039 zł" type="metric" />
-          </div>
-        );
-        break;
-      case 'Closes':
-        stage.pillsLeft = <Pill label="Close Rate" value="35.3%" />;
-        stage.pillsRight = <Pill label="Cash per Show" value="5,160 zł" />;
-        break;
-    }
-    return stage;
-  });
+const FunnelPanel: React.FC<FunnelPanelProps> = ({ onStageHover }) => {
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+
+  const totalH = stages.length * segH;
 
   return (
-    <div className="relative w-full rounded-xl bg-gradient-to-b from-[#0A0F1A] to-[#030712] px-4 py-6 md:px-6 md:py-6 border border-[#1F2937]/50">
-      {/* SVG Funnel Background Shape */}
+    <div className="w-full relative px-4 py-2" style={{ minHeight: `${totalH}px` }}>
+      {/* SVG stepped funnel shape */}
       <svg
-        className="absolute inset-0 w-full h-full pointer-events-none"
-        viewBox="0 0 1000 800"
+        className="absolute inset-0 w-full pointer-events-none"
+        style={{ height: `${totalH}px` }}
+        viewBox={`0 0 100 ${totalH}`}
         preserveAspectRatio="none"
-        xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          <linearGradient id="funnelGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#007AFF" stopOpacity="0.15" />
-            <stop offset="30%" stopColor="#0055BB" stopOpacity="0.10" />
-            <stop offset="60%" stopColor="#10B981" stopOpacity="0.08" />
-            <stop offset="100%" stopColor="#F59E0B" stopOpacity="0.06" />
+          <linearGradient id="funnelGlow" x1="0.5" y1="0" x2="0.5" y2="1">
+            <stop offset="0%" stopColor="#4A8AE8" stopOpacity="0" />
+            <stop offset="80%" stopColor="#E8A830" stopOpacity="0.06" />
+            <stop offset="100%" stopColor="#E8A830" stopOpacity="0.12" />
           </linearGradient>
         </defs>
-        <path d="M80,10 H920 L660,790 H340 Z" fill="url(#funnelGrad)" />
+
+        {/* Ambient glow */}
+        <rect x="0" y="0" width="100" height={totalH} fill="url(#funnelGlow)" />
+
+        {/* Per-segment stepped shapes */}
+        {stages.map((stage, i) => {
+          const nextW = i < stages.length - 1 ? stages[i + 1].width : stage.width * 0.65;
+          const y = i * segH;
+          const w = stage.width;
+
+          // Shelf (horizontal portion)
+          const shelfL = (100 - w) / 2;
+          const shelfR = (100 + w) / 2;
+
+          // Taper to next level
+          const taperL = (100 - nextW) / 2;
+          const taperR = (100 + nextW) / 2;
+
+          const isActive = activeIndex === i;
+          const isDimmed = activeIndex !== null && activeIndex !== i;
+          const fillO = isDimmed ? 0.03 : isActive ? 0.32 : 0.1 + i * 0.025;
+          const edgeO = isDimmed ? 0.06 : isActive ? 0.55 : 0.18 + i * 0.04;
+
+          // Shelf rect + taper trapezoid
+          const shelfPath = `M${shelfL},${y} L${shelfR},${y} L${shelfR},${y + shelfH} L${shelfL},${y + shelfH} Z`;
+          const taperPath = `M${shelfL},${y + shelfH} L${shelfR},${y + shelfH} L${taperR},${y + segH} L${taperL},${y + segH} Z`;
+
+          return (
+            <g key={i}>
+              {/* Shelf fill */}
+              <path d={shelfPath} fill={stage.color} fillOpacity={fillO} />
+              {/* Taper fill */}
+              <path d={taperPath} fill={stage.color} fillOpacity={fillO * 0.7} />
+
+              {/* Top highlight edge */}
+              <line x1={shelfL} y1={y + 0.2} x2={shelfR} y2={y + 0.2}
+                stroke={stage.color} strokeOpacity={edgeO}
+                vectorEffect="non-scaling-stroke" style={{ strokeWidth: i === 0 ? '2px' : '1px' }} />
+
+              {/* Left shelf wall */}
+              <line x1={shelfL} y1={y} x2={shelfL} y2={y + shelfH}
+                stroke={stage.color} strokeOpacity={edgeO * 0.7}
+                vectorEffect="non-scaling-stroke" style={{ strokeWidth: '1.5px' }} />
+
+              {/* Right shelf wall */}
+              <line x1={shelfR} y1={y} x2={shelfR} y2={y + shelfH}
+                stroke={stage.color} strokeOpacity={edgeO * 0.7}
+                vectorEffect="non-scaling-stroke" style={{ strokeWidth: '1.5px' }} />
+
+              {/* Left taper diagonal */}
+              <line x1={shelfL} y1={y + shelfH} x2={taperL} y2={y + segH}
+                stroke={stage.color} strokeOpacity={edgeO * 0.5}
+                vectorEffect="non-scaling-stroke" style={{ strokeWidth: '1.5px' }} />
+
+              {/* Right taper diagonal */}
+              <line x1={shelfR} y1={y + shelfH} x2={taperR} y2={y + segH}
+                stroke={stage.color} strokeOpacity={edgeO * 0.5}
+                vectorEffect="non-scaling-stroke" style={{ strokeWidth: '1.5px' }} />
+            </g>
+          );
+        })}
+
+        {/* Bottom closing edge */}
+        {(() => {
+          const lastW = stages[stages.length - 1].width * 0.65;
+          const bL = (100 - lastW) / 2;
+          const bR = (100 + lastW) / 2;
+          return (
+            <line x1={bL} y1={totalH - 0.2} x2={bR} y2={totalH - 0.2}
+              stroke="#E8A830" strokeOpacity="0.6"
+              vectorEffect="non-scaling-stroke" style={{ strokeWidth: '2px' }} />
+          );
+        })()}
       </svg>
 
-      {/* Funnel Stages */}
-      <div className="relative z-10 flex flex-col gap-0">
-        {stages.map((stage, i) => (
-          <div
-            key={stage.label}
-            className="flex items-center w-full py-2.5"
-            onMouseEnter={() => setHoveredIndex(i)}
-            onMouseLeave={() => setHoveredIndex(null)}
-          >
-            {/* Left Pills */}
-            <div className="flex-1 hidden md:flex items-center justify-end pr-4 min-w-0">
-              {stage.pillsLeft && (
-                <>
-                  {stage.pillsLeft}
-                  <div className="w-6 h-px ml-2 shrink-0" style={{ background: `linear-gradient(to right, transparent, ${stage.color}60)` }} />
-                </>
-              )}
-              {!stage.pillsLeft && <div />}
-            </div>
+      {/* Text rows */}
+      <div className="relative z-10 flex flex-col">
+        {stages.map((stage, i) => {
+          const isActive = activeIndex === i;
+          const isDimmed = activeIndex !== null && activeIndex !== i;
+          const isLast = i === stages.length - 1;
+          const vSize = valueSizes[i];
 
-            {/* Center: Funnel Stage */}
-            <div
-              className="shrink-0 flex flex-col items-center justify-center py-3.5 rounded-lg relative transition-all duration-300"
+          return (
+            <motion.div
+              key={stage.label}
+              className="relative cursor-pointer"
               style={{
-                width: `${stage.width}%`,
-                maxWidth: `${stage.width}%`,
-                minWidth: '120px',
+                height: `${segH}px`,
+                background: isActive
+                  ? `linear-gradient(90deg, transparent, ${stage.color}10 20%, ${stage.color}18 50%, ${stage.color}10 80%, transparent)`
+                  : 'transparent',
               }}
+              onMouseEnter={() => { setActiveIndex(i); onStageHover?.(i); }}
+              onMouseLeave={() => { setActiveIndex(null); onStageHover?.(null); }}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: isDimmed ? 0.2 : 1, y: 0 }}
+              transition={{ delay: activeIndex !== null ? 0 : i * 0.04, duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             >
-              {/* Stage bar background */}
-              <div
-                className="absolute inset-0 rounded-lg transition-all duration-300"
-                style={{
-                  background: `linear-gradient(180deg, ${stage.color}30, ${stage.color}12)`,
-                  border: `1px solid ${hoveredIndex === i ? stage.color + '70' : stage.color + '40'}`,
-                  boxShadow: hoveredIndex === i
-                    ? `0 0 28px ${stage.color}25, inset 0 1px 0 ${stage.color}18, 0 0 0 1px ${stage.color}10`
-                    : `0 0 20px ${stage.color}10, inset 0 1px 0 ${stage.color}18`,
-                  transform: hoveredIndex === i ? 'scale(1.01)' : 'scale(1)',
-                }}
-              />
-
-              {/* Stage content */}
-              <div className="relative z-10 text-center py-0.5">
-                <p className="text-[#D1D5DB] text-[11px] font-semibold uppercase tracking-widest mb-1">{stage.label}</p>
-                <p className={`text-[#F9FAFB] font-bold tabular-nums tracking-tight leading-none ${
-                  i === 0 ? 'text-4xl' : i <= 2 ? 'text-2xl' : i <= 5 ? 'text-xl' : 'text-lg'
-                }`}>
-                  {stage.value}
-                </p>
-              </div>
-
-              {/* Hover tooltip */}
-              {hoveredIndex === i && (
-                <div
-                  className="absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full z-30 whitespace-nowrap pointer-events-auto"
-                  style={{ animation: 'tooltip-pop 0.2s ease-out both' }}
-                >
-                  <div className="rounded-xl px-4 py-3 text-center"
+              {/* Text positioned in shelf area (top portion) */}
+              <div className="h-[34px] grid items-center px-4 sm:px-6"
+                   style={{ gridTemplateColumns: '1.2fr auto 1fr' }}>
+                {/* Left: dot + label */}
+                <div className="flex items-center gap-2.5">
+                  <div className="shrink-0 rounded-full"
                        style={{
-                         background: 'rgba(17, 24, 39, 0.88)',
-                         backdropFilter: 'blur(24px) saturate(1.3)',
-                         WebkitBackdropFilter: 'blur(24px) saturate(1.3)',
-                         border: '1px solid rgba(255,255,255,0.08)',
-                         boxShadow: `0 8px 32px rgba(0,0,0,0.5), 0 0 20px ${stage.color}15`,
-                       }}>
-                    <p className="text-[#D1D5DB] text-[13px] mb-1.5">{stage.description}</p>
-                    <button
-                      onClick={onOpenChat}
-                      className="text-[#007AFF] text-[12px] font-semibold hover:underline transition-colors"
-                    >
-                      Click to dive deeper →
-                    </button>
-                  </div>
-                  <div className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0"
-                       style={{
-                         borderLeft: '6px solid transparent',
-                         borderRight: '6px solid transparent',
-                         borderTop: '6px solid rgba(17, 24, 39, 0.88)',
+                         width: `${7 + i * 0.4}px`,
+                         height: `${7 + i * 0.4}px`,
+                         background: stage.color,
+                         boxShadow: isActive
+                           ? `0 0 8px ${stage.color}50`
+                           : 'none',
                        }} />
+                  <span className="font-medium whitespace-nowrap"
+                        style={{
+                          fontSize: `${13 + i * 0.2}px`,
+                          color: isActive
+                            ? '#F1F5F9'
+                            : '#94A3B8',
+                          letterSpacing: '-0.01em',
+                        }}>
+                    {stage.label}
+                  </span>
                 </div>
-              )}
 
-              {/* Flow arrow */}
-              {i < stages.length - 1 && (
-                <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 z-20">
-                  <svg width="20" height="10" viewBox="0 0 20 10" fill="none" style={{ filter: `drop-shadow(0 2px 6px ${stage.color}60)` }}>
-                    <path d="M10 10L2 0H18L10 10Z" fill={stage.color} fillOpacity="0.7" />
-                  </svg>
+                {/* Center: value - hero sizing */}
+                <span className="font-bold tabular-nums tracking-[-0.02em] px-4"
+                      style={{
+                        fontSize: `${vSize}px`,
+                        color: isLast ? '#E8A830' : `rgba(255,255,255,${isActive ? 1 : 0.65 + i * 0.045})`,
+                        textShadow: isLast ? '0 0 16px rgba(212,161,47,0.35)' : 'none',
+                      }}>
+                  {stage.value}
+                </span>
+
+                {/* Right: rate + meta */}
+                <div className="text-right">
+                  {stage.rate ? (
+                    <div className="inline-flex flex-col items-end">
+                      <span className="font-semibold tabular-nums"
+                            style={{
+                              fontSize: `${13 + i * 0.2}px`,
+                              color: isActive ? '#CBD5E1' : '#8B9AB4',
+                            }}>
+                        {stage.rate}
+                      </span>
+                      <span className="leading-tight"
+                            style={{
+                              fontSize: '11px',
+                              color: '#6B7A90',
+                            }}>
+                        {stage.rateMeta}
+                      </span>
+                    </div>
+                  ) : (
+                    <span style={{ color: 'rgba(255,255,255,0.12)' }}>-</span>
+                  )}
                 </div>
-              )}
-            </div>
-
-            {/* Right Pills */}
-            <div className="flex-1 hidden md:flex items-center justify-start pl-4 min-w-0">
-              {stage.pillsRight && (
-                <>
-                  <div className="w-6 h-px mr-2 shrink-0" style={{ background: `linear-gradient(to left, transparent, ${stage.color}60)` }} />
-                  {stage.pillsRight}
-                </>
-              )}
-              {!stage.pillsRight && <div />}
-            </div>
-          </div>
-        ))}
+              </div>
+            </motion.div>
+          );
+        })}
       </div>
     </div>
   );

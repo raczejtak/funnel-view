@@ -10,6 +10,7 @@
     "deploy": "vite build && npx gh-pages -d dist"
   },
   "dependencies": {
+    "framer-motion": "^12.38.0",
     "liquid-glass-react": "^1.1.1",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
